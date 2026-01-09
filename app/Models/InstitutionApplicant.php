@@ -13,7 +13,7 @@ class InstitutionApplicant extends Model
         'first_name',
         'surname',
         'email',
-        'nationality',
+        'nationality_id',
         'title',
         'dob',
         'phone',
@@ -23,6 +23,11 @@ class InstitutionApplicant extends Model
     public function application()
     {
         return $this->belongsTo(Application::class);
+    }
+
+    public function nationality()
+    {
+        return $this->belongsTo(Country::class, 'nationality_id');
     }
 
 

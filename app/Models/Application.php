@@ -13,7 +13,7 @@ class Application extends Model
    protected $fillable = [
     'user_id',
     'processing_type',
-    'nationality',
+    'nationality_id',
     'status',
     'response_report_path',  // Path to the response report
     'validation_comment',
@@ -58,6 +58,11 @@ public function qualification()
 public function institutionApplicants()
 {
     return $this->hasMany(\App\Models\InstitutionApplicant::class, 'application_id');
+}
+
+public function nationality()
+{
+    return $this->belongsTo(Country::class, 'nationality_id');
 }
 
 

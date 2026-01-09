@@ -191,34 +191,55 @@ Application Type: Select “Individual” for personal applications or “Instit
 </div>
 
 
-        <div class="col-md-6">
-            <label for="country" class="form-label">Country of Residence<span class="text-danger">*</span></label>
-           @php
-                $countries = Symfony\Component\Intl\Countries::getNames();
-           @endphp
-           <select name="country" class="form-select" required>
-               <option value="">Select Country</option>
-               @foreach($countries as $code => $name)
-                   <option value="{{ $name }}" {{ old('country', $personalInfo?->country) === $name ? 'selected' : '' }}>
-                       {{ $name }}
-                   </option>
-               @endforeach
-           </select>
-        </div>
- 
-
        <div class="col-md-6">
-    <label for="nationality" class="form-label">Nationality  <span class="text-danger">*</span></label>
-    <select name="nationality" id="nationality" class="form-select" required>
-        <option value="">-- Select Nationality --</option>
-        @foreach (config('nationalities') as $nation)
-            <option value="{{ $nation }}" 
-                {{ old('nationality', $personalInfo?->nationality) == $nation ? 'selected' : '' }}>
-                {{ $nation }}
+    <label for="country" class="form-label">
+        Country of Residence <span class="text-danger">*</span>
+    </label>
+
+    <select name="country" id="country" class="form-select" required>
+        <option value="">Select Country</option>
+
+        @foreach($countries as $country)
+            <option value="{{ $country->id }}"
+                {{ old('country', $personalInfo?->country_id) == $country->id ? 'selected' : '' }}>
+                {{ $country->name }}
             </option>
         @endforeach
     </select>
 </div>
+ 
+
+{{-- Nationality --}}
+<div class="col-md-6">
+    <label for="nationality" class="form-label">Nationality <span class="text-danger">*</span></label>
+    <select name="nationality" id="nationality" class="form-select" required>
+        <option value="">-- Select Nationality --</option>
+        @foreach($countries as $country)
+            <option 
+                value="{{ $country->id }}"
+                data-nationality="{{ $country->nationality ?? $country->name }}"
+                {{ old('nationality', $personalInfo?->nationality_id) == $country->id ? 'selected' : '' }}
+            >
+                {{ $country->nationality ?? $country->name }}
+            </option>
+        @endforeach
+    </select>
+</div>
+
+{{-- National ID Number --}}
+<div class="col-md-6" id="national_id_section" style="display:none;">
+    <label for="national_id_number" class="form-label">National ID Number <span class="text-danger">*</span></label>
+    <input type="text" 
+           name="national_id_number" 
+           id="national_id_number"
+           class="form-control national-id-input"
+           value="{{ old('national_id_number', $personalInfo?->national_id_number) }}"
+           placeholder="Enter National ID Number">
+    <small class="text-danger error-message"></small>
+</div>
+
+
+
 <div class="col-md-6" id="national_id_section" 
      style="display: {{ old('nationality', $personalInfo?->nationality) == 'Malawian' ? 'block' : 'none' }};">
     <label for="national_id_number" class="form-label">National ID Number <span class="text-danger">*</span></label>
@@ -360,19 +381,30 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 </script>
 
- <script>
-document.addEventListener('DOMContentLoaded', function () {
-    const nationalitySelect = document.getElementById('nationality');
-    const idSection = document.getElementById('national_id_section');
+ <script>document.addEventListener("DOMContentLoaded", function () {
+    const nationalitySelect = document.getElementById("nationality");
+    const nationalIdSection = document.getElementById("national_id_section");
+    const nationalIdInput = document.getElementById("national_id_number");
+    const nationalIdError = nationalIdSection.querySelector(".error-message");
 
-    nationalitySelect.addEventListener('change', function () {
-        if (this.value === 'Malawian') {
-            idSection.style.display = 'block';
+    const MALAWI_ID = "296"; // Replace with the actual Malawi ID from your DB
+
+    function toggleNationalID() {
+        if (nationalitySelect.value === MALAWI_ID) {
+            nationalIdSection.style.display = "block";
         } else {
-            idSection.style.display = 'none';
+            nationalIdSection.style.display = "none";
+            nationalIdInput.classList.remove("is-invalid");
+            nationalIdError.textContent = "";
         }
-    });
+    }
+
+    nationalitySelect.addEventListener("change", toggleNationalID);
+
+    // Run on page load to show field if editing
+    toggleNationalID();
 });
+
 </script> 
 
 <script>
@@ -435,15 +467,17 @@ document.addEventListener("DOMContentLoaded", function () {
     const nationalIdError = nationalIdSection.querySelector(".error-message");
 
     // Show/hide section when nationality changes
-    nationalitySelect.addEventListener("change", function () {
-        if (this.value === "Malawian") {
-            nationalIdSection.style.display = "block";
-        } else {
-            nationalIdSection.style.display = "none";
-            nationalIdInput.classList.remove("is-invalid");
-            nationalIdError.textContent = "";
-        }
-    });
+   const MALAWI_ID = "296"; // Malawi's country ID from the database
+
+nationalitySelect.addEventListener("change", function () {
+    if (this.value === MALAWI_ID) {
+        nationalIdSection.style.display = "block";
+    } else {
+        nationalIdSection.style.display = "none";
+        nationalIdInput.classList.remove("is-invalid");
+        nationalIdError.textContent = "";
+    }
+});
 
     // Realtime validation
     nationalIdInput.addEventListener("input", function () {

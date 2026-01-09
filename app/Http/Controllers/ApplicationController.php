@@ -15,7 +15,7 @@ use App\Models\AdditionalInfoRequest;
 use App\Notifications\ResponseReportUploaded;
 use App\Notifications\AdditionalInfoNotification;
 use Carbon\Carbon;
-use App\Models\InstitutionApplicant; 
+use App\Models\Country; 
 use League\Csv\Reader;
 use League\Csv\Statement;
 use Illuminate\Support\Facades\DB;
@@ -64,7 +64,7 @@ public function create()
         'qualifications.*.program_name' => 'required|string|max:255',
         'qualifications.*.year' => 'required|digits:4',
         'qualifications.*.institution' => 'required|string|max:255',
-        'qualifications.*.country' => 'required|string|max:255',
+        'qualifications.*.country' => 'required|exists:countries,id',
         'qualifications.*.custom_name' => 'nullable|required_if:qualifications.*.name,Other|string|max:255',
         'qualifications.*.merit' => 'nullable|string|max:255',
         
@@ -96,7 +96,7 @@ public function create()
             'program_name' => $qualificationData['program_name'],
             'year' => $qualificationData['year'],
             'institution' => $qualificationData['institution'],
-            'country' => $qualificationData['country'],
+            'country_id' => $qualificationData['country'],
             'merit' => $qualificationData['merit'] ?? null,
         ]);
     }
@@ -460,7 +460,7 @@ public function storeInstitution(Request $request)
         'first_name'   => 'required|string|max:255',
         'surname'      => 'required|string|max:255',
         'email'        => 'required|email|max:255',
-        'nationality'  => 'required|string|max:100',
+        'nationality'  => 'required|exists:countries,id',
         'title'        => 'nullable|string|max:50',
         'dob'          => 'required|date',
         'phone'        => ['required','regex:/^\+?[0-9]{8,15}$/'],
@@ -502,7 +502,7 @@ public function storeInstitution(Request $request)
         'first_name' => $request->first_name,
         'surname' => $request->surname,
         'email' => $request->email,
-        'nationality' => $request->nationality,
+        'nationality_id' => $request->nationality,
         'title' => $request->title,
         'dob' => $request->dob,
         'phone' => $request->phone,

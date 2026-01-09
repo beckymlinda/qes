@@ -22,7 +22,8 @@ class User extends Authenticatable implements MustVerifyEmail
     'email',
     'password',
     'role',
-    'profile_picture_path'
+    'profile_picture_path',
+    'country_id'
 ];
 
     protected $hidden = [
@@ -61,7 +62,11 @@ public function invoices()
 {
     return $this->hasMany(\App\Models\Invoice::class);
 }
- 
+
+public function country()
+{
+    return $this->belongsTo(Country::class);
+}
 
 
 }

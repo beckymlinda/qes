@@ -16,11 +16,16 @@ class EducationHistory extends Model
         'name',
         'year',
         'institution',
-        'country',
+        'country_id',
     ];
 
     public function application()
     {
         return $this->belongsTo(Application::class);
+    }
+
+    public function country()
+    {
+        return $this->belongsTo(Country::class);
     }
 }

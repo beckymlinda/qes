@@ -49,7 +49,7 @@
     </div>
             <p><strong>Name:</strong> {{ $applicant->first_name }} {{ $applicant->surname }}</p>
             
-            <p><strong>Nationality:</strong> {{ $applicant->nationality ?? 'N/A' }}</p>
+            <p><strong>Nationality:</strong> {{ $applicant->nationality?->nationality ?? 'N/A' }}</p>
             <hr>
         @endforeach
     @endif
@@ -115,7 +115,7 @@
                         <strong>Institution:</strong> {{ $qual->institution ?? 'N/A' }}
                     </div>
                     <div class="col-md-4">
-                        <strong>Country:</strong> {{ $qual->country ?? 'N/A' }}
+                        <strong>Country:</strong> {{ $qual->country?->name ?? 'N/A' }}
                     </div>
                     <div class="col-md-4">
                         <strong>Year Obtained:</strong> {{ $qual->year ?? 'N/A' }}

@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use App\Models\PersonalInformation;
 use Illuminate\Database\QueryException;
-
+use App\Models\Country;
 class PersonalInformationController extends Controller
 {
     public function show()
@@ -16,19 +16,23 @@ class PersonalInformationController extends Controller
     return view('users.profile', compact('user'));
 }
 
-    public function showForm()
-    {
-        $user = Auth::user();
-        $personalInfo = PersonalInformation::where('user_id', $user->id)->first();
+   public function showForm()
+{
+    $user = Auth::user();
 
-        return view('user.personal-information', [
-            'personalInfo' => $personalInfo,
-        ]);
-    }
+    $personalInfo = PersonalInformation::where('user_id', $user->id)->first();
+    $countries = Country::orderBy('name')->get();
+
+    return view('user.personal-information', compact(
+        'personalInfo',
+        'countries'
+    ));
+}
 
 public function storeOrUpdate(Request $request)
 {
     try {
+logger()->info($request->all());
 
         $user = Auth::user();
 
@@ -45,20 +49,22 @@ public function storeOrUpdate(Request $request)
             'gender'             => 'required|string|in:Male,Female',
             'profile_picture'    => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
             'cover_photo'        => 'nullable|image|mimes:jpeg,png,jpg|max:4096',
-            'country'            => 'nullable|string|max:100',
+            'country'            => 'nullable|exists:countries,id',
             'date_of_birth'      => 'nullable|date',
             'title'              => 'nullable|string|max:100',
             'national_id_number' => 'nullable|string|max:100',
             'application_type'   => 'required|in:Individual,Institution',
 
             'institution_name'   => 'nullable|required_if:application_type,Institution|string|max:255',
-
-            'primary_phone'        => ['required','regex:/^\+?[0-9]{8,15}$/'],
-            'secondary_phone'      => 'nullable|string|regex:/^\+?[0-9]{8,15}$/',
-            'primary_country_code' => 'required|string',
+ 
+    'primary_phone'        => ['required', 'regex:/^\+?[0-9]{8,15}$/'],
+    'secondary_phone'      => 'nullable|string|regex:/^\+?[0-9]{8,15}$/',
+    'primary_country_code' => 'required|string',
+ 
 
             'institution_position' => 'required_if:application_type,Institution|string|max:255|nullable',
-            'nationality'          => 'required|string|max:100',
+'nationality' => 'required|exists:countries,id',
+
         ]);
 
         /* --------------------------
@@ -79,7 +85,15 @@ public function storeOrUpdate(Request $request)
             'first_name',
             'surname',
             'email',
-        ])->toArray();
+        ])->mapWithKeys(function ($value, $key) {
+            if ($key === 'country') {
+                return ['country_id' => $value];
+            } elseif ($key === 'nationality') {
+                return ['nationality_id' => $value];
+            } else {
+                return [$key => $value];
+            }
+        })->toArray();
 
         $personalInfo = PersonalInformation::updateOrCreate(
             ['user_id' => $user->id],

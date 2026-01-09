@@ -80,7 +80,7 @@
 
 @php
     $qualifications = old('qualifications', [['name'=>'','program_name'=>'','year'=>'','institution'=>'','country'=>'','merit'=>'']]);
-    $countries = config('countries');
+    $countries = \App\Models\Country::all();
 @endphp
 
 @foreach($qualifications as $i => $qual)
@@ -193,8 +193,8 @@
                 <select name="qualifications[{{ $i }}][country]" class="form-select" required>
                     <option value="">-- Select Country --</option>
                     @foreach($countries as $country)
-                        <option value="{{ $country }}" {{ $qual['country'] == $country ? 'selected' : '' }}>
-                            {{ $country }}
+                        <option value="{{ $country->id }}" {{ $qual['country'] == $country->id ? 'selected' : '' }}>
+                            {{ $country->name }}
                         </option>
                     @endforeach
                 </select>
@@ -214,7 +214,7 @@
     <div class="card-body" style="background-color: #f9f9f9;  ">
       <p class="text-muted mb-4">
     Please upload all supporting documents for your application below. 
-    Ensure that the files are in <strong>PDF, JPG, DOC, or PNG</strong> format, 
+    Ensure that the files are in <strong>PDF, JPG  or PNG</strong> format, 
     and each file is clearly labeled. <strong>Maximum file size: 4 MB per file.</strong>
 </p>
 

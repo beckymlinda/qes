@@ -61,7 +61,7 @@
 
         <div class="summary">
             <p><strong>Processing Type:</strong> {{ ucfirst($invoice->processing_type) }}</p>
-            <p><strong>Nationality:</strong> {{ ucfirst($invoice->nationality) }}</p>
+            <p><strong>Nationality:</strong> {{ ucfirst($invoice->application->nationality?->name) }}</p>
             <p><strong>Qualifications:</strong> {{ $invoice->qualification_count }}</p>
             <p><strong>Currency:</strong> {{ $invoice->currency }}</p>
         </div>

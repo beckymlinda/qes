@@ -95,7 +95,13 @@
 
             <div class="col-md-6">
                 <label for="nationality" class="form-label fw-semibold">Nationality <span class="text-danger">*</span></label>
-                <input type="text" name="nationality" id="nationality" class="form-control" value="{{ old('nationality') }}" required>
+                <select name="nationality" id="nationality" class="form-select" required>
+                    <option value="">-- Select Nationality --</option>
+                    @php $countries = \App\Models\Country::all(); @endphp
+                    @foreach($countries as $country)
+                        <option value="{{ $country->id }}" {{ old('nationality') == $country->id ? 'selected' : '' }}>{{ $country->nationality }}</option>
+                    @endforeach
+                </select>
                 @error('nationality') <div class="text-danger small">{{ $message }}</div> @enderror
             </div>
 

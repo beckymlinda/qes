@@ -244,7 +244,7 @@ h2 {
                 <td>{{ $q->institution }}</td>
                 <td>{{ $q->year }}</td>
                 <td>{{ $q->merit }}</td>
-                <td>{{ $q->country }}</td>
+                <td>{{ $q->country?->name }}</td>
             </tr>
             @empty
             <tr><td colspan="6" class="text-center"><em>No qualifications provided</em></td></tr>

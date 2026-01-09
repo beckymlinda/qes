@@ -58,7 +58,7 @@
                         <tr class="align-middle">
                             <td>{{ $app->id }}</td>
                             <td class="text-capitalize">{{ $app->processing_type }}</td>
-                            <td class="text-capitalize">{{ $app->nationality }}</td>
+                            <td class="text-capitalize">{{ $app->nationality?->name ?? 'N/A' }}</td>
                             <td>{{ $app->created_at->format('Y-m-d') }}</td>
                             <td>
                                 @if ($app->status === 'validated')

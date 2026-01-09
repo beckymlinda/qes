@@ -19,7 +19,7 @@ class PersonalInformation extends Model
 
         'profile_picture',
         'cover_photo',
-         'country',
+         'country_id',
     'date_of_birth',
     'title',
      'national_id_number',
@@ -29,7 +29,17 @@ class PersonalInformation extends Model
          'secondary_phone',
          'primary_country_code',
          'institution_position',
-         'nationality'
+         'nationality_id'
 
     ];
+
+    public function country()
+    {
+        return $this->belongsTo(Country::class);
+    }
+
+    public function nationality()
+    {
+        return $this->belongsTo(Country::class, 'nationality_id');
+    }
 }
